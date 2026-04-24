@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小型病毒预防系统</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+        }
+        h1 {
+            margin-top: 0;
+        }
+        label {
+            display: block;
+            margin: 8px 0;
+        }
+        input[type="text"] {
+            width: 260px;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+        }
+        ul {
+            padding-left: 18px;
+        }
+        .risk {
+            font-weight: bold;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h1>小型病毒预防系统</h1>
+        <p>说明：此项目仅用于学习演示，不替代专业医疗建议。</p>
+    </div>
+
+    <div class="card">
+        <h2>健康自检</h2>
+        <label>姓名：<input id="name" type="text" placeholder="请输入姓名（可选）"></label>
+        <label><input id="fever" type="checkbox"> 发热</label>
+        <label><input id="cough" type="checkbox"> 咳嗽</label>
+        <label><input id="fatigue" type="checkbox"> 乏力</label>
+        <label><input id="closeContact" type="checkbox"> 近7天有密切接触史</label>
+        <button id="checkBtn">提交评估</button>
+        <div id="result"></div>
+    </div>
+
+    <div class="card">
+        <h2>系统防护建议</h2>
+        <ul id="tips"></ul>
+    </div>
+
+    <div class="card">
+        <h2>最近评估记录（内存）</h2>
+        <ul id="history"></ul>
+    </div>
+</div>
+
+<script>
+    async function loadTips() {
+        const res = await fetch('/api/tips');
+        const data = await res.json();
+        const tipsEl = document.getElementById('tips');
+        tipsEl.innerHTML = '';
+        data.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            tipsEl.appendChild(li);
+        });
+    }
+
+    async function loadHistory() {
+        const res = await fetch('/api/history');
+        const data = await res.json();
+        const historyEl = document.getElementById('history');
+        historyEl.innerHTML = '';
+        data.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = `${item.checkedAt} - ${item.name} - ${item.riskLevel}(${item.riskScore}分)`;
+            historyEl.appendChild(li);
+        });
+        if (data.length === 0) {
+            const li = document.createElement('li');
+            li.textContent = '暂无记录';
+            historyEl.appendChild(li);
+        }
+    }
+
+    document.getElementById('checkBtn').addEventListener('click', async () => {
+        const payload = {
+            name: document.getElementById('name').value,
+            fever: document.getElementById('fever').checked,
+            cough: document.getElementById('cough').checked,
+            fatigue: document.getElementById('fatigue').checked,
+            closeContact: document.getElementById('closeContact').checked
+        };
+
+        const res = await fetch('/api/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        const resultEl = document.getElementById('result');
+        resultEl.innerHTML = `
+            <p class="risk">风险等级：${data.riskLevel}（${data.riskScore}分）</p>
+            <p>建议：</p>
+            <ul>${data.suggestions.map(s => `<li>${s}</li>`).join('')}</ul>
+        `;
+
+        await loadHistory();
+    });
+
+    loadTips();
+    loadHistory();
+</script>
+</body>
+</html>
