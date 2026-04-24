@@ -17,25 +17,102 @@ public class PreventionController {
 
     private final List<CheckResult> history = new CopyOnWriteArrayList<>();
 
+    private int calculateSymptomScore(int days, int baseScore, int perDayBonus, int maxScore) {
+        if (days <= 0) return 0;
+        int score = baseScore + (days - 1) * perDayBonus;
+        return Math.min(score, maxScore);
+    }
+
+    private int calculateAgeGroupScore(String ageGroup) {
+        if (ageGroup == null) return 0;
+        switch (ageGroup) {
+            case "0-17":
+                return 5;
+            case "18-44":
+                return 0;
+            case "45-64":
+                return 10;
+            case "65+":
+                return 25;
+            default:
+                return 0;
+        }
+    }
+
+    private String getSymptomDescription(String name, int days) {
+        if (days <= 0) return null;
+        return name + "（" + days + "天）";
+    }
+
     @PostMapping("/check")
     public CheckResult check(@RequestBody CheckRequest request) {
         int score = 0;
-        if (request.isFever()) {
-            score += 35;
+        List<String> symptomDetails = new ArrayList<>();
+
+        int feverScore = calculateSymptomScore(request.getFeverDays(), 30, 5, 70);
+        if (feverScore > 0) {
+            score += feverScore;
+            symptomDetails.add(getSymptomDescription("发热", request.getFeverDays()));
         }
-        if (request.isCough()) {
-            score += 25;
+
+        int coughScore = calculateSymptomScore(request.getCoughDays(), 20, 3, 45);
+        if (coughScore > 0) {
+            score += coughScore;
+            symptomDetails.add(getSymptomDescription("咳嗽", request.getCoughDays()));
         }
-        if (request.isFatigue()) {
-            score += 15;
+
+        int fatigueScore = calculateSymptomScore(request.getFatigueDays(), 10, 2, 25);
+        if (fatigueScore > 0) {
+            score += fatigueScore;
+            symptomDetails.add(getSymptomDescription("乏力", request.getFatigueDays()));
         }
+
+        int soreThroatScore = calculateSymptomScore(request.getSoreThroatDays(), 8, 2, 20);
+        if (soreThroatScore > 0) {
+            score += soreThroatScore;
+            symptomDetails.add(getSymptomDescription("咽痛", request.getSoreThroatDays()));
+        }
+
+        int runnyNoseScore = calculateSymptomScore(request.getRunnyNoseDays(), 5, 1, 15);
+        if (runnyNoseScore > 0) {
+            score += runnyNoseScore;
+            symptomDetails.add(getSymptomDescription("流涕", request.getRunnyNoseDays()));
+        }
+
+        int dyspneaScore = calculateSymptomScore(request.getDyspneaDays(), 40, 10, 90);
+        if (dyspneaScore > 0) {
+            score += dyspneaScore;
+            symptomDetails.add(getSymptomDescription("呼吸困难", request.getDyspneaDays()));
+        }
+
+        if (request.isHasChronicDisease()) {
+            score += 20;
+            symptomDetails.add("有基础病");
+        }
+
+        int ageScore = calculateAgeGroupScore(request.getAgeGroup());
+        if (ageScore > 0) {
+            score += ageScore;
+        }
+
         if (request.isCloseContact()) {
             score += 35;
+            symptomDetails.add("近7天有密切接触史");
         }
 
         String level;
         List<String> suggestions = new ArrayList<>();
-        if (score >= 60) {
+        
+        if (!symptomDetails.isEmpty()) {
+            suggestions.add("症状明细：" + String.join("、", symptomDetails));
+        }
+
+        if (score >= 90) {
+            level = "极高风险";
+            suggestions.add("立即进行抗原/核酸检测，并尽快就医。");
+            suggestions.add("严格居家隔离，避免与他人接触。");
+            suggestions.add("密切监测生命体征，如呼吸困难加重请紧急就医。");
+        } else if (score >= 60) {
             level = "高风险";
             suggestions.add("尽快进行抗原/核酸检测。");
             suggestions.add("减少外出并单独房间休息。");
@@ -72,7 +149,9 @@ public class PreventionController {
                 "勤洗手，避免用手触摸眼口鼻。",
                 "室内每天通风 2-3 次，每次 20 分钟以上。",
                 "出现发热、咳嗽等症状时减少社交并做好防护。",
-                "均衡饮食和规律睡眠有助于提升免疫力。"
+                "均衡饮食和规律睡眠有助于提升免疫力。",
+                "老年人和有基础病者属于高风险人群，需特别注意防护。",
+                "如出现呼吸困难、持续高热等重症症状，请立即就医。"
         );
     }
 }

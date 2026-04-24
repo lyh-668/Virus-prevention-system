@@ -26,9 +26,15 @@
         h1 {
             margin-top: 0;
         }
+        h3 {
+            margin: 16px 0 8px 0;
+            font-size: 16px;
+            color: #374151;
+        }
         label {
             display: block;
             margin: 8px 0;
+            cursor: pointer;
         }
         input[type="text"] {
             width: 260px;
@@ -36,14 +42,49 @@
             border: 1px solid #d1d5db;
             border-radius: 8px;
         }
+        select {
+            padding: 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #fff;
+            min-width: 100px;
+        }
+        .symptom-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+        .symptom-row label {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .symptom-row select {
+            margin-left: 8px;
+        }
+        .days-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .section-divider {
+            margin: 20px 0;
+            border-top: 1px solid #e5e7eb;
+        }
         button {
-            margin-top: 10px;
+            margin-top: 16px;
             padding: 10px 14px;
             border: none;
             border-radius: 8px;
             background: #2563eb;
             color: #fff;
             cursor: pointer;
+            font-size: 15px;
+        }
+        button:hover {
+            background: #1d4ed8;
         }
         ul {
             padding-left: 18px;
@@ -51,6 +92,16 @@
         .risk {
             font-weight: bold;
             margin: 8px 0;
+            font-size: 16px;
+        }
+        .risk-high {
+            color: #dc2626;
+        }
+        .risk-medium {
+            color: #d97706;
+        }
+        .risk-low {
+            color: #059669;
         }
     </style>
 </head>
@@ -64,10 +115,149 @@
     <div class="card">
         <h2>健康自检</h2>
         <label>姓名：<input id="name" type="text" placeholder="请输入姓名（可选）"></label>
-        <label><input id="fever" type="checkbox"> 发热</label>
-        <label><input id="cough" type="checkbox"> 咳嗽</label>
-        <label><input id="fatigue" type="checkbox"> 乏力</label>
-        <label><input id="closeContact" type="checkbox"> 近7天有密切接触史</label>
+        
+        <div class="section-divider"></div>
+        
+        <h3>基本信息</h3>
+        <div class="symptom-row">
+            <label>年龄段：
+                <select id="ageGroup">
+                    <option value="">请选择</option>
+                    <option value="0-17">0-17岁（儿童/青少年）</option>
+                    <option value="18-44">18-44岁（青年）</option>
+                    <option value="45-64">45-64岁（中年）</option>
+                    <option value="65+">65岁以上（老年）</option>
+                </select>
+            </label>
+        </div>
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="hasChronicDisease">
+                有基础疾病（如高血压、糖尿病、心脏病等）
+            </label>
+        </div>
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="closeContact">
+                近7天有密切接触史
+            </label>
+        </div>
+
+        <div class="section-divider"></div>
+        
+        <h3>症状信息（请勾选症状并选择持续天数）</h3>
+        <p style="font-size: 13px; color: #6b7280; margin: 4px 0 12px 0;">提示：勾选症状后，选择症状已持续的天数</p>
+        
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="feverCheck" class="symptom-check">
+                发热
+            </label>
+            <span class="days-label">持续天数：</span>
+            <select id="feverDays" class="symptom-days" disabled>
+                <option value="0">无症状</option>
+                <option value="1">1天</option>
+                <option value="2">2天</option>
+                <option value="3">3天</option>
+                <option value="4">4天</option>
+                <option value="5">5天</option>
+                <option value="6">6天</option>
+                <option value="7">7天</option>
+                <option value="8">8天及以上</option>
+            </select>
+        </div>
+
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="coughCheck" class="symptom-check">
+                咳嗽
+            </label>
+            <span class="days-label">持续天数：</span>
+            <select id="coughDays" class="symptom-days" disabled>
+                <option value="0">无症状</option>
+                <option value="1">1天</option>
+                <option value="2">2天</option>
+                <option value="3">3天</option>
+                <option value="4">4天</option>
+                <option value="5">5天</option>
+                <option value="6">6天</option>
+                <option value="7">7天</option>
+                <option value="8">8天及以上</option>
+            </select>
+        </div>
+
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="fatigueCheck" class="symptom-check">
+                乏力
+            </label>
+            <span class="days-label">持续天数：</span>
+            <select id="fatigueDays" class="symptom-days" disabled>
+                <option value="0">无症状</option>
+                <option value="1">1天</option>
+                <option value="2">2天</option>
+                <option value="3">3天</option>
+                <option value="4">4天</option>
+                <option value="5">5天</option>
+                <option value="6">6天</option>
+                <option value="7">7天</option>
+                <option value="8">8天及以上</option>
+            </select>
+        </div>
+
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="soreThroatCheck" class="symptom-check">
+                咽痛
+            </label>
+            <span class="days-label">持续天数：</span>
+            <select id="soreThroatDays" class="symptom-days" disabled>
+                <option value="0">无症状</option>
+                <option value="1">1天</option>
+                <option value="2">2天</option>
+                <option value="3">3天</option>
+                <option value="4">4天</option>
+                <option value="5">5天</option>
+                <option value="6">6天</option>
+                <option value="7">7天</option>
+                <option value="8">8天及以上</option>
+            </select>
+        </div>
+
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="runnyNoseCheck" class="symptom-check">
+                流涕
+            </label>
+            <span class="days-label">持续天数：</span>
+            <select id="runnyNoseDays" class="symptom-days" disabled>
+                <option value="0">无症状</option>
+                <option value="1">1天</option>
+                <option value="2">2天</option>
+                <option value="3">3天</option>
+                <option value="4">4天</option>
+                <option value="5">5天</option>
+                <option value="6">6天</option>
+                <option value="7">7天</option>
+                <option value="8">8天及以上</option>
+            </select>
+        </div>
+
+        <div class="symptom-row">
+            <label>
+                <input type="checkbox" id="dyspneaCheck" class="symptom-check">
+                呼吸困难
+            </label>
+            <span class="days-label">持续天数：</span>
+            <select id="dyspneaDays" class="symptom-days" disabled>
+                <option value="0">无症状</option>
+                <option value="1">1天</option>
+                <option value="2">2天</option>
+                <option value="3">3天</option>
+                <option value="4">4天及以上</option>
+            </select>
+        </div>
+
         <button id="checkBtn">提交评估</button>
         <div id="result"></div>
     </div>
@@ -84,6 +274,22 @@
 </div>
 
 <script>
+    function setupSymptomCheckboxes() {
+        const checkboxes = document.querySelectorAll('.symptom-check');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const daysSelect = this.closest('.symptom-row').querySelector('.symptom-days');
+                if (this.checked) {
+                    daysSelect.disabled = false;
+                    daysSelect.value = '1';
+                } else {
+                    daysSelect.disabled = true;
+                    daysSelect.value = '0';
+                }
+            });
+        });
+    }
+
     async function loadTips() {
         const res = await fetch('/api/tips');
         const data = await res.json();
@@ -113,12 +319,35 @@
         }
     }
 
+    function getDaysValue(checkboxId, daysId) {
+        const checkbox = document.getElementById(checkboxId);
+        const select = document.getElementById(daysId);
+        if (checkbox.checked) {
+            return parseInt(select.value);
+        }
+        return 0;
+    }
+
+    function getRiskLevelClass(level) {
+        if (level === '极高风险' || level === '高风险') {
+            return 'risk-high';
+        } else if (level === '中风险') {
+            return 'risk-medium';
+        }
+        return 'risk-low';
+    }
+
     document.getElementById('checkBtn').addEventListener('click', async () => {
         const payload = {
             name: document.getElementById('name').value,
-            fever: document.getElementById('fever').checked,
-            cough: document.getElementById('cough').checked,
-            fatigue: document.getElementById('fatigue').checked,
+            feverDays: getDaysValue('feverCheck', 'feverDays'),
+            coughDays: getDaysValue('coughCheck', 'coughDays'),
+            fatigueDays: getDaysValue('fatigueCheck', 'fatigueDays'),
+            soreThroatDays: getDaysValue('soreThroatCheck', 'soreThroatDays'),
+            runnyNoseDays: getDaysValue('runnyNoseCheck', 'runnyNoseDays'),
+            dyspneaDays: getDaysValue('dyspneaCheck', 'dyspneaDays'),
+            hasChronicDisease: document.getElementById('hasChronicDisease').checked,
+            ageGroup: document.getElementById('ageGroup').value,
             closeContact: document.getElementById('closeContact').checked
         };
 
@@ -129,9 +358,10 @@
         });
         const data = await res.json();
 
+        const riskClass = getRiskLevelClass(data.riskLevel);
         const resultEl = document.getElementById('result');
         resultEl.innerHTML = `
-            <p class="risk">风险等级：${data.riskLevel}（${data.riskScore}分）</p>
+            <p class="risk ${riskClass}">风险等级：${data.riskLevel}（${data.riskScore}分）</p>
             <p>建议：</p>
             <ul>${data.suggestions.map(s => `<li>${s}</li>`).join('')}</ul>
         `;
@@ -139,6 +369,7 @@
         await loadHistory();
     });
 
+    setupSymptomCheckboxes();
     loadTips();
     loadHistory();
 </script>
